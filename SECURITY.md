@@ -21,7 +21,7 @@ The script:
 - does not request or store credentials
 - does not open URLs or execute attachment content
 - decodes supported MIME content in memory and does not extract attachments to disk
-- writes only to the Windows clipboard when the user clicks a copy button
+- writes only to the Windows clipboard when the user clicks a copy button, or to standard output when run with `-Path`
 
 ## Important Limitations
 
