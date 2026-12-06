@@ -56,7 +56,7 @@ Exit code `0` means the analysis completed; `2` means the file was rejected or a
 | Embedded Messages | Subject, sender, authentication results, and sender evidence of each attached message |
 | Analysis Notes | Parts that were malformed, skipped, or read with a fallback |
 
-Copy buttons copy individual evidence values to the Windows clipboard.
+`Conflicting`, `Unrecognized`, and `Decode failed` mark contradictory, unparseable, or ambiguous values instead of picking one. Copy buttons copy individual evidence values to the Windows clipboard.
 
 ## Demo
 
@@ -64,19 +64,11 @@ Copy buttons copy individual evidence values to the Windows clipboard.
 
 ## Scope and limits
 
-- PhishFry is intended for safe, local triage of .eml files without interacting with potentially malicious content.
-- URLs, IP addresses, sender information, and attachment hashes are extracted as evidence for approved investigation workflows.
-- URLs are never opened, and attachments are never executed by PhishFry.
-- SPF, DKIM, and DMARC values are reported from existing email headers and are not independently verified. Only `Authentication-Results` headers with the same server ID as the topmost one are used; check that this ID belongs to your receiving server. A forged header that copies that ID is not detected.
-- SHA-256 hashes can be used to investigate attachments without opening them, but a hash alone does not determine whether a file is safe.
-- Attachment hashes cover the decoded attachment bytes; only the MIME boundary's framing newline is removed.
-- Contradictory authentication results show `Conflicting`; unrecognized syntax shows `Unrecognized`. Multiple or invalid sender mailboxes show `Decode failed` instead of selecting a domain arbitrarily.
-- Malformed parts do not stop the analysis: a missing closing boundary, an invalid content type or disposition, an unknown charset, or an undecodable text part is listed under Analysis Notes, and the rest of the message is still analyzed. Attachment transfer-decoding failures remain visible in their rows.
-- Exceeding the nesting or part-count limit stops the analysis with an error, and no partial result is shown.
-- Input is limited to 50 MiB, MIME nesting to 30 levels, and MIME entity count to 10,000. File size is also checked on the open read handle. These limits do not guarantee a particular runtime or memory footprint.
-- URL extraction is lexical, not a complete HTML parser. It preserves URL punctuation and does not resolve relative URLs, execute JavaScript, parse CSS semantics, or fetch external content. Plain-text sentence punctuation can be included in a candidate URL.
-- Analysis runs synchronously. Windows/WPF responsiveness and peak memory have not been measured.
-- Local-path checks reduce accidental remote reads; they do not make the Windows picker offline or eliminate path-replacement races.
+- SPF, DKIM, and DMARC are read from the headers, not verified. Only `Authentication-Results` headers with the topmost server ID are used; confirm that ID is your receiving server, because a forged header that reuses it is not detected.
+- The oldest `Received` host and IP are investigative evidence, not proof of origin.
+- Attachment hashes cover the decoded bytes. They identify a file; they do not say whether it is safe.
+- URL extraction is lexical: no HTML rendering, script execution, or relative-URL resolution.
+- Input is limited to 50 MiB, 30 MIME levels, and 10,000 parts; beyond that the analysis stops. Other malformed parts are listed under Analysis Notes and the rest of the message is still analyzed.
 
 See [SECURITY.md](SECURITY.md) for security and vulnerability-reporting guidance.
 

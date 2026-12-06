@@ -153,7 +153,9 @@ function Get-ExtractedUrls {
             $text = [System.Net.WebUtility]::HtmlDecode([regex]::Replace($text, $attributePattern, ' ', 'None', [TimeSpan]::FromSeconds(2)))
         }
         foreach ($match in [regex]::Matches($text, $urlPattern, 'None', [TimeSpan]::FromSeconds(2))) {
-            if ($seen.Add($match.Value)) { $match.Value }
+            $url = $match.Value.TrimEnd('.', ',', ';', ':', '!', '?')
+            while ($url.EndsWith(')') -and $url.Split(')').Count -gt $url.Split('(').Count) { $url = $url.Substring(0, $url.Length - 1).TrimEnd('.', ',', ';', ':', '!', '?') }
+            if ($seen.Add($url)) { $url }
         }
     }
 }
